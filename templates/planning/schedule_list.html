@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Расписание{% endblock %}
+{% block content %}
+{% load form_extras %}
+
+<h3 class="mb-3">Расписание</h3>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+  <div class="col-md-3">
+    <label class="form-label">Преподаватель</label>
+    {{ form.teacher|add_class:"form-select" }}
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Группа</label>
+    {{ form.group|add_class:"form-select" }}
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Дисциплина</label>
+    {{ form.discipline|add_class:"form-select" }}
+  </div>
+  <div class="col-md-2">
+    <label class="form-label">День недели</label>
+    {{ form.weekday|add_class:"form-select" }}
+  </div>
+  <div class="col-md-1">
+    <button class="btn btn-primary w-100" type="submit">Фильтр</button>
+  </div>
+</form>
+
+<div class="mb-3 d-flex gap-2">
+  <a class="btn btn-primary" href="{% url 'planning:schedule_create' %}">Добавить пару</a>
+  <a class="btn btn-outline-secondary" href="{% url 'planning:export_schedule_csv' %}?{{ request.GET.urlencode }}">Экспорт CSV</a>
+  <a class="btn btn-outline-secondary" href="{% url 'planning:export_schedule_xlsx' %}?{{ request.GET.urlencode }}">Экспорт XLSX</a>
+</div>
+
+<table class="table table-striped table-sm align-middle">
+  <thead>
+    <tr>
+      <th>День</th>
+      <th>Время</th>
+      <th>Преподаватель</th>
+      <th>Дисциплина</th>
+      <th>Группа</th>
+      <th>Аудитория</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for it in items %}
+    <tr>
+      <td>{{ it.weekday }}</td>
+      <td>{{ it.time_from|time:"H:i" }}</td>
+      <td>{{ it.teacher.fio }}</td>
+      <td>{{ it.discipline.name }}</td>
+      <td>{{ it.group.code }}</td>
+      <td>{{ it.room }}</td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'planning:schedule_edit' it.pk %}">Изменить</a>
+        <a class="btn btn-sm btn-outline-danger" href="{% url 'planning:schedule_delete' it.pk %}">Удалить</a>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="7" class="text-muted">Нет данных</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

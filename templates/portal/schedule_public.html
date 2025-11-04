@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load form_extras %}
+{% block title %}Расписание (публично){% endblock %}
+{% block content %}
+<h3 class="mb-3">Расписание (публичный просмотр)</h3>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+  <div class="col-md-3">
+    <label class="form-label">{{ form.teacher.label }}</label>
+    {{ form.teacher|add_class:"form-select" }}
+  </div>
+  <div class="col-md-2">
+    <label class="form-label">{{ form.group.label }}</label>
+    {{ form.group|add_class:"form-select" }}
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">{{ form.discipline.label }}</label>
+    {{ form.discipline|add_class:"form-select" }}
+  </div>
+  <div class="col-md-2">
+    <label class="form-label">{{ form.weekday.label }}</label>
+    {{ form.weekday|add_class:"form-select" }}
+  </div>
+  <div class="col-md-2 d-flex gap-2">
+    <button class="btn btn-primary w-100" type="submit">Фильтровать</button>
+    <a class="btn btn-outline-secondary w-100" href="{% url 'portal:schedule_public' %}">Сбросить</a>
+  </div>
+</form>
+
+<div class="d-flex gap-2 justify-content-end mb-2">
+  <a class="btn btn-outline-secondary"
+     href="{% url 'portal:export_schedule_public_csv' %}?{{ request.GET.urlencode }}">Экспорт CSV</a>
+  <a class="btn btn-outline-secondary"
+     href="{% url 'portal:export_schedule_public_xlsx' %}?{{ request.GET.urlencode }}">Экспорт XLSX</a>
+  <a class="btn btn-outline-secondary"
+     href="{% url 'portal:export_schedule_public_pdf' %}?{{ request.GET.urlencode }}">Экспорт PDF</a>
+
+</div>
+
+
+<div class="table-responsive">
+  <table class="table table-striped table-sm align-middle">
+    <thead>
+      <tr>
+        <th>День</th><th>Время</th><th>Группа</th><th>Дисциплина</th><th>Преподаватель</th><th>Аудитория</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in items %}
+      <tr>
+        <td>{{ r.get_weekday_display }}</td>
+        <td>{{ r.time_from }}–{{ r.time_to }}</td>
+        <td>{{ r.group.code }}</td>
+        <td>{{ r.discipline.name }}</td>
+        <td>{{ r.teacher.fio }}</td>
+        <td>{{ r.room }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-muted">Нет записей</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Новости кафедры{% endblock %}
+{% block content %}
+<h3 class="mb-3">Новости кафедры</h3>
+<div class="list-group mb-3">
+  {% for n in page.object_list %}
+  <a class="list-group-item list-group-item-action" href="{% url 'portal:news_detail' n.pk %}">
+    <div class="d-flex w-100 justify-content-between">
+      <h5 class="mb-1">{{ n.title }}</h5>
+      <small class="text-muted">{{ n.created_at|date:"d.m.Y H:i" }}</small>
+    </div>
+    <p class="mb-1 text-muted">{{ n.summary|default:n.body|truncatewords:25 }}</p>
+  </a>
+  {% empty %}
+  <div class="text-muted">Новостей пока нет</div>
+  {% endfor %}
+</div>
+
+<nav>
+  <ul class="pagination">
+    {% if page.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ page.previous_page_number }}">Назад</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">Назад</span></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">{{ page.number }} / {{ page.paginator.num_pages }}</span></li>
+    {% if page.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ page.next_page_number }}">Вперёд</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">Вперёд</span></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endblock %}

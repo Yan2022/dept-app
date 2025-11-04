@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Отчёты по качеству{% endblock %}
+{% block content %}
+<h3 class="mb-3">Отчёты по качеству — период: <span id="period">{{ default_period }}</span></h3>
+
+<div class="row">
+  <div class="col-md-6 mb-4">
+    <div class="card"><div class="card-body">
+      <h5 class="card-title">Средние оценки по дисциплинам</h5>
+      <canvas id="chartAvg"></canvas>
+    </div></div>
+  </div>
+  <div class="col-md-6 mb-4">
+    <div class="card"><div class="card-body">
+      <h5 class="card-title">Индекс удовлетворённости</h5>
+      <canvas id="chartSat"></canvas>
+    </div></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(async function() {
+  const period = document.getElementById('period').textContent.trim();
+
+  const a = await fetch(`/portal/api/report_avg/?period=${encodeURIComponent(period)}`).then(r => r.json());
+  new Chart(document.getElementById('chartAvg'), {
+    type: 'bar',
+    data: { labels: a.items.map(x=>x.discipline), datasets: [{ label: 'Средняя оценка', data: a.items.map(x=>x.avg_grade) }] },
+    options: { responsive: true, scales: { y: { beginAtZero: true, suggestedMax: 5 } } }
+  });
+
+  const s = await fetch(`/portal/api/report_satisfaction/?period=${encodeURIComponent(period)}`).then(r => r.json());
+  new Chart(document.getElementById('chartSat'), {
+    type: 'bar',
+    data: { labels: s.items.map(x=>x.discipline), datasets: [{ label: 'Индекс (1..5)', data: s.items.map(x=>x.index_value) }] },
+    options: { responsive: true, scales: { y: { beginAtZero: true, suggestedMax: 5 } } }
+  });
+})();
+</script>
+{% endblock %}

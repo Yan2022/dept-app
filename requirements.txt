@@ -1,0 +1,10 @@
+Django==5.1.2
+psycopg2-binary==2.9.9
+django-environ==0.11.2
+gunicorn==22.0.0
+openpyxl==3.1.5
+pdfkit==1.0.0
+pandas==2.2.3
+
+# weasyprint можно не ставить внутри контейнера (на Linux проще с wkhtmltopdf)
+# WeasyPrint==60.2

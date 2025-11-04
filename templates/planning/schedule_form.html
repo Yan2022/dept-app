@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Расписание — форма{% endblock %}
+{% block content %}
+<h3 class="mb-3">Расписание — форма</h3>
+<form method="post" class="card card-body">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div>
+    <button class="btn btn-primary" type="submit">Сохранить</button>
+    <a class="btn btn-light" href="{% url 'planning:schedule_list' %}">Отмена</a>
+  </div>
+</form>
+{% endblock %}
